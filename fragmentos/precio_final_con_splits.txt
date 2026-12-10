@@ -1,0 +1,28 @@
+BaseBoletos (Google Sheets) — columnas calculadas, fila 2 arrastrada hacia abajo.
+Fragmento publicado solo para mostrar el trabajo del autor. Todos los derechos reservados.
+
+AD · Neto Compra
+Costo total: bruto pesificado + aranceles + gastos + impuestos.
+Una licitación puede llegar en varios boletos: se suman todos los de la misma
+concertación, liquidación, cuenta, ticker e instrumento.
+
+=IF(I2="Licitación";
+    SUMIFS(Q:Q; C:C;C2; D:D;D2; E:E;E2; F:F;F2; J:J;J2; K:K;K2)
+  + SUMIFS(T:T; C:C;C2; D:D;D2; E:E;E2; F:F;F2; J:J;J2; K:K;K2)
+  + SUMIFS(U:U; C:C;C2; D:D;D2; E:E;E2; F:F;F2; J:J;J2; K:K;K2)
+  + SUMIFS(V:V; C:C;C2; D:D;D2; E:E;E2; F:F;F2; J:J;J2; K:K;K2);
+  Q2+T2+U2+V2)
+
+AE · Precio Final (ajustado por splits)
+El divisor es la cantidad por el producto de los factores de split del ticker
+con fecha efectiva posterior a la compra (1 si no hubo split).
+
+=AD2/(N2*IFERROR(PRODUCT(FILTER(Splits!$C$2:$C;
+                                Splits!$A$2:$A=$J2;
+                                Splits!$B$2:$B>$C2));1))
+
+AF · Cantidad Ajustada
+
+=IF(N2="";"";N2*IFERROR(PRODUCT(FILTER(Splits!$C$2:$C;
+                                       Splits!$A$2:$A=$J2;
+                                       Splits!$B$2:$B>$C2));1))

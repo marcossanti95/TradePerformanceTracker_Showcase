@@ -1,0 +1,19 @@
+Salida (Google Sheets) — rendimiento de cada compra contra el precio de hoy.
+Fragmento publicado solo para mostrar el trabajo del autor. Todos los derechos reservados.
+
+A:F · Compras de clientes (una sola fórmula alimenta toda la hoja)
+=QUERY(BaseBoletos!A:AF;
+  "SELECT C, E, F, AF, J, AE
+   WHERE (I = 'Contado Compra' OR I = 'Licitación') AND N IS NOT NULL
+   LABEL AF 'Cantidad'"; 1)
+
+H · Precio neto de venta de hoy (G = último precio, traído de BasePrecios con XLOOKUP)
+Acciones y CEDEARs cotizan por unidad; bonos y ONs cada 100 nominales.
+El 0,995 descuenta la comisión de una venta hipotética.
+=IF(NOT(ISNUMBER(G2));"";IF(OR(Q2="CEDEAR";Q2="STOCK");G2;G2/100)*0,995)
+
+I · Δ% Directo
+=IF(OR(NOT(ISNUMBER(H2));NOT(ISNUMBER(F2)));"";H2/F2-1)
+
+J · Δ% TNA (anualizado por los días desde la compra)
+=IF(NOT(ISNUMBER(I2));"";IF(TODAY()-$A2<=0;"";I2/(TODAY()-$A2)*365))
